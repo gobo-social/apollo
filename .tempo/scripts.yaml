@@ -1,0 +1,115 @@
+install: pnpm i
+# maybe in the year 2030...
+# clean-install: rm -rf node_modules pnpm-lock.yaml && pnpm i
+build: pnpm run build
+clean: rm -rf build .sky .masonry
+refresh: pnpm i && pnpm run build
+switch: git switch $0
+# TODO how to detect when there's a conflict?
+commit: git add -A . &&  git commit -m '$0' || exit 0
+branch: git checkout -b $0 &&  git push --set-upstream origin $0
+merge: git checkout $1 && git merge $0
+publish: npx genie publish
+deploy: npx genie deploy
+undeploy: npx genie undeploy
+pull: git pull
+push: git push
+
+release: release=patch stable=yes pnpm run release
+
+# remove <pkg>
+pkg-remove: pnpm rm $0
+
+# latest <pkg>
+pkg-latest:
+  if 
+    jq
+        -e '.dependencies["$0"] or .devDependencies["$0"]' 
+        package.json 
+  ; then
+    pnpm add '$0@latest'
+  ; fi
+
+# force-latest <pkg>
+# updates even if specifier is pinned
+pkg-latest-force:
+  if
+    yq -e '.dependencies["$0"] or .devDependencies["$0"]' package.json
+  ; then
+    pnpm up -L '$0'
+  ; fi
+
+
+# add-if <pkg> <path>
+pkg-add-if:
+  if
+    jq
+        -e '.dependencies["$0"] or .devDependencies["$0"]' 
+        package.json 
+  ; then
+    pnpm add '$1'
+  ; fi
+
+# development <pkg>
+pkg-development:
+  if
+    jq
+        -e '.dependencies["$0"] or .devDependencies["$0"]' 
+        package.json
+  ; then
+    pnpm add -D '$1'
+  ; fi
+
+# add-release-task:
+#   yq -i '.scripts.release = "genie release"' package.json
+
+# add-script-release-task:
+#   if 
+#     [ -x scripts/release ] 
+#   ; then 
+#     yq -i '.scripts.release = "scripts/release"' package.json 
+#   ; fi
+
+add-release-task:
+  if
+    yq -e '.scripts.release == null' package.json
+  ; then
+    pnpm add -D @dashkite/genie-release
+    yq -i '.scripts.release = "genie release"' package.json
+  ; fi
+
+# add-node-files:
+#   if
+#     yq -i '.files // []'
+#   ; then
+#     yq -i '.files = []'
+#   ; fi
+
+pkg-dev-rm-if:
+  if
+    yq -e '.devDependencies["$0"]' package.json
+  ; then
+    pnpm rm $0
+  ; fi
+
+verify-files:
+  yq -e '.files' package.json
+
+add-files:
+  if
+    yq -e '.files == null' package.json
+  ; then
+    yq -i '.files = []' package.json
+  ; fi
+
+add-files-if:
+  if
+    yq -e '.files | any_c( . == "$0") | not' package.json 
+  ; then
+    yq -i '.files += "$0"' package.json
+  ; fi
+
+# WARNING: do not try this at home!
+unpin:
+  yq -i '.dependencies = (.dependencies | map_values("^" + .))' package.json &&
+    yq -i '.devDependencies = (.devDependencies | map_values("^" + .))' package.json

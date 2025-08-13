@@ -1,0 +1,22 @@
+{
+  "name": "theia",
+  "version": "0.0.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gobo-social/theia.git"
+  },
+  "license": "SEE LICENSE IN LICENSE.md",
+  "bugs": {
+    "url": "https://github.com/gobo-social/theia/issues"
+  },
+  "homepage": "https://github.com/gobo-social/theia#readme",
+  "devDependencies": {
+    "@dashkite/genie": "^0.7.3",
+    "@dashkite/joy": "^0.4.0",
+    "@dashkite/tempo": "^0.10.0",
+    "coffeescript": "^2.7.0",
+    "execa": "^9.6.0",
+    "js-yaml": "^4.1.0",
+    "mknew": "github:dashkite/mknew"
+  }
+}

@@ -1,0 +1,29 @@
+# init — initialize project
+# 
+# usage: init <target> <template>
+#
+# <target> is the project directory to initialize
+# <template> is the project template to use
+#
+# Supported templates:
+# - browser
+# - node
+# - universal
+
+if [ $# -eq 0 ]; then
+    >&2 cat << EOF
+Usage: init <target> <template>
+
+Arguments:
+  target                  The project directory to initialize
+  template                The project template to use
+
+Supported templates:
+  browser
+  node
+  universal
+EOF
+    exit 1
+fi
+echo "Initializing repo $1 with template $2"
+npx mknew -s .templates -w .tempo/repos "$2" "$1"

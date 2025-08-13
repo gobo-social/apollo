@@ -1,0 +1,8 @@
+node_modules
+.DS_Store
+*.log
+.tempo/repos/
+.tempo/logs/
+.tempo/repos
+.tempo/logs
+.tempo/memos.json
